@@ -1,0 +1,40 @@
+lzc-sdk-version: "0.1"
+name: CoreControl
+package: xyz.mxue.corecontrol
+version: 0.0.1
+description: 用于管理整个服务器基础架构的仪表板
+homepage: https://github.com/crocofied/CoreControl
+author: crocofied
+application:
+  subdomain: corecontrol
+  background_task: false
+  multi_instance: false
+  gpu_accel: false
+  kvm_accel: false
+  usb_accel: false
+  routes:
+    - /=http://corecontrol.xyz.mxue.corecontrol.lzcapp:3000/
+services:
+  corecontrol:
+    image: registry.lazycat.cloud/mxuexxmy/haedlessdev/corecontrol:1cc534b245497fcb
+    environment:
+      - JWT_SECRET=Uz62xnFaD2qSTjkC4u6U6Zxw9hFs7On9vmx5UGbEi+E=
+      - DATABASE_URL=postgresql://postgres:postgres@postgres:5432/postgres
+  agent:
+    image: registry.lazycat.cloud/mxuexxmy/haedlessdev/corecontrol-agent:ed089c4ea4ff413d
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@db:5432/postgres
+    depends_on:
+      - db
+  postgres:
+    image: registry.lazycat.cloud/mxuexxmy/library/postgres:6616fb63b46af7be
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=postgres
+    binds:
+      - /lzcapp/var/data:/var/lib/postgresql/data
+    health_check:
+      test:
+        - CMD-SHELL
+        - pg_isready -U postgres
